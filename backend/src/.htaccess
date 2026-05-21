@@ -1,0 +1,13 @@
+# Fichier de configuration pour .htaccess
+# À placer dans backend/src/.htaccess si vous voulez des URLs plus propres
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    
+    # Rediriger les fichiers existants et répertoires
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    
+    # Rediriger tout vers index.php
+    RewriteRule ^(.*)$ index.php [QSA,L]
+</IfModule>

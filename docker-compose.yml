@@ -1,0 +1,60 @@
+services:
+  # Service MySQL Database
+  mysql:
+    image: mysql:8.0
+    container_name: todo_app_mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: todo_app
+      MYSQL_USER: todo_user
+      MYSQL_PASSWORD: todo_password
+    volumes:
+      - ./data:/var/lib/mysql
+    ports:
+      - "3306:3306"
+    networks:
+      - todo_network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 20s
+      retries: 10
+
+  # Service PHP Backend API
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: todo_app_backend
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      MYSQL_HOST: mysql
+      MYSQL_DB: todo_app
+      MYSQL_USER: root
+      MYSQL_PASSWORD: rootpassword
+    volumes:
+      - ./backend/src:/var/www/html
+    ports:
+      - "80:80"
+    networks:
+      - todo_network
+
+  # Service React Frontend
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: todo_app_frontend
+    depends_on:
+      - backend
+    environment:
+      REACT_APP_API_URL: http://localhost/api
+    ports:
+      - "3000:3000"
+    networks:
+      - todo_network
+
+networks:
+  todo_network:
+    driver: bridge
